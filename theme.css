@@ -63,7 +63,8 @@ html.dark select {
   max-width: 100%;
 }
 
-html.dark input[type="number"] {
+html.dark input[type="number"],
+html.dark .money-input {
   text-align: right;
 }
 
@@ -72,6 +73,13 @@ html.dark input[type="date"] {
   -webkit-appearance: none;
   appearance: none;
   cursor: pointer;
+}
+
+html.dark .period-stepper-input {
+  border-top: 0;
+  border-bottom: 0;
+  border-radius: 0;
+  box-shadow: none !important;
 }
 
 html.dark .cfg-uniform-input {
@@ -147,21 +155,24 @@ html.dark .text-amber-200 { color: #78350f; }
 html.dark .text-sky-400 { color: #0369a1; }
 html.dark .text-sky-300 { color: #075985; }
 
-/* 3. 상태 뱃지 · 회비 매트릭스 셀 */
+/* 3. 상태 뱃지 · 버튼 · 회비 매트릭스 셀 */
 html.dark .bg-emerald-500\/15,
 html.dark .bg-emerald-500\/10 { background-color: #dcfce7; }
-html.dark .bg-emerald-500\/20 { background-color: #bbf7d0; }
+html.dark .bg-emerald-500\/20,
+html.dark .hover\:bg-emerald-500\/25:hover { background-color: #bbf7d0; }
 html.dark .border-emerald-500\/30,
 html.dark .border-emerald-500\/20 { border-color: #86efac; }
 
 html.dark .bg-rose-500\/15,
 html.dark .bg-rose-500\/10 { background-color: #ffe4e6; }
-html.dark .bg-rose-500\/20 { background-color: #fecdd3; }
+html.dark .bg-rose-500\/20,
+html.dark .hover\:bg-rose-500\/25:hover { background-color: #fecdd3; }
 html.dark .border-rose-500\/30,
 html.dark .border-rose-500\/20 { border-color: #fda4af; }
 
 html.dark .bg-amber-500\/15,
 html.dark .bg-amber-500\/10 { background-color: #fef3c7; }
+html.dark .hover\:bg-amber-500\/25:hover { background-color: #fde68a; }
 html.dark .border-amber-500\/30,
 html.dark .border-amber-500\/25 { border-color: #fcd34d; }
 

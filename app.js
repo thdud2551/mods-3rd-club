@@ -7,6 +7,62 @@ const $ = (id) => document.getElementById(id);
 const isMobile = () => window.innerWidth < 640;
 const getLedgerPageSize = () => (isMobile() ? 10 : 20);
 
+// 금액 입력 파싱·포맷 유틸 (천 단위 콤마, 앞자리 0 자동 정리)
+const parseMoney = (val, allowNeg = false) => {
+  const s = String(val ?? '').trim();
+  const isNeg = allowNeg && s.startsWith('-');
+  const digits = s.replace(/[^0-9]/g, '');
+  if (!digits) return 0;
+  const num = Number(digits);
+  return isNeg && num !== 0 ? -num : num;
+};
+const formatMoney = (val, allowNeg = false) => {
+  const s = String(val ?? '').trim();
+  if (s === '' || (allowNeg && s === '-')) return s;
+  const isNeg = allowNeg && s.startsWith('-');
+  const digits = s.replace(/[^0-9]/g, '');
+  if (!digits) return isNeg ? '-' : '';
+  const num = Number(digits);
+  return (isNeg && num !== 0 ? '-' : '') + num.toLocaleString('ko-KR');
+};
+const setMoneyValue = (id, num) => {
+  const el = $(id);
+  if (!el) return;
+  const allowNeg = el.dataset.allowNeg === 'true';
+  const n = Number(num || 0);
+  el.value = allowNeg ? n.toLocaleString('ko-KR') : Math.max(0, n).toLocaleString('ko-KR');
+};
+
+const bindMoneyInputs = () => {
+  document.querySelectorAll('.money-input').forEach(el => {
+    const allowNeg = el.dataset.allowNeg === 'true';
+    el.addEventListener('focus', () => {
+      if (el.value.trim() === '0') el.value = '';
+    });
+    el.addEventListener('input', () => {
+      const raw = el.value;
+      const selEnd = el.selectionEnd ?? raw.length;
+      const digitsBefore = raw.slice(0, selEnd).replace(/[^0-9-]/g, '').length;
+      const formatted = formatMoney(raw, allowNeg);
+      el.value = formatted;
+      if (document.activeElement === el && typeof el.setSelectionRange === 'function') {
+        let pos = 0, seen = 0;
+        while (pos < formatted.length && seen < digitsBefore) {
+          if (/[0-9-]/.test(formatted[pos])) seen++;
+          pos++;
+        }
+        el.setSelectionRange(pos, pos);
+      }
+      if (el.id === 'pay-amount') window.app?.updatePaymentPreview?.();
+    });
+    el.addEventListener('blur', () => {
+      const s = el.value.trim();
+      el.value = (s === '' || s === '-') ? '0' : (formatMoney(s, allowNeg) || '0');
+      if (el.id === 'pay-amount') window.app?.updatePaymentPreview?.();
+    });
+  });
+};
+
 // 모든 날짜(date)·월(month) 입력칸 어디를 눌러도 바로 달력 팝업 열기
 document.addEventListener('click', (e) => {
   const el = e.target;
@@ -92,6 +148,7 @@ const ui = {
   settingSubTab: 'members',
   dashMonth: getCurrentYM(),
   feeYear: Number(getCurrentYM().slice(0, 4)),
+  ledgerYear: Number(getCurrentYM().slice(0, 4)),
   ledgerType: 'all',
   ledgerLimit: getLedgerPageSize(),
   memberFilter: 'target',
@@ -358,26 +415,30 @@ const renderFees = () => {
 };
 
 const populateLedgerYears = () => {
-  const sel = $('ledger-year-input'), prev = sel.value;
-  const set = new Set([Number(getCurrentYM().slice(0, 4)), Number((state.settings.startYearMonth || '2026-01').slice(0, 4))]);
+  const sel = $('ledger-year-input');
+  const set = new Set([
+    Number(getCurrentYM().slice(0, 4)),
+    Number((state.settings.startYearMonth || '2026-01').slice(0, 4)),
+    Number(ui.ledgerYear || getCurrentYM().slice(0, 4))
+  ]);
   state.payments.forEach(p => { if (p.payDate) set.add(Number(p.payDate.slice(0, 4))); if (p.month) set.add(Number(p.month.slice(0, 4))); });
   state.transactions.forEach(t => { if (t.date) set.add(Number(t.date.slice(0, 4))); });
   const years = [...set].filter(Boolean).sort((a, b) => b - a);
   sel.innerHTML = years.map(y => `<option value="${y}">${y}년</option>`).join('');
-  sel.value = prev && years.includes(Number(prev)) ? prev : String(years[0] || 2026);
+  sel.value = String(ui.ledgerYear || years[0] || 2026);
 };
 
 const renderLedger = () => {
   const mode = $('ledger-period-mode').value;
-  $('ledger-month-input').classList.toggle('hidden', mode !== 'month');
-  $('ledger-year-input').classList.toggle('hidden', mode !== 'year');
+  $('ledger-month-wrap').classList.toggle('hidden', mode !== 'month');
+  $('ledger-year-wrap').classList.toggle('hidden', mode !== 'year');
   $('ledger-range-wrap').classList.toggle('hidden', mode !== 'range');
   document.querySelectorAll('.ltype-btn').forEach(btn => {
     btn.className = `ltype-btn px-3 py-1 text-xs font-medium rounded-md transition cursor-pointer ${btn.dataset.ltype === ui.ledgerType ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-slate-200'}`;
   });
 
   const mVal = $('ledger-month-input').value || getCurrentYM();
-  const yVal = $('ledger-year-input').value || getCurrentYM().slice(0, 4);
+  const yVal = $('ledger-year-input').value || String(ui.ledgerYear || getCurrentYM().slice(0, 4));
   const rStart = $('ledger-range-start').value, rEnd = $('ledger-range-end').value;
   const basisYear = mode === 'month' ? mVal.slice(0, 4) : mode === 'year' ? yVal : mode === 'range' ? (rEnd || rStart || getCurrentYM()).slice(0, 4) : getCurrentYM().slice(0, 4);
   const sums = getYearSums(basisYear), diff = sums.totalIncome - sums.totalExpense;
@@ -410,7 +471,7 @@ const renderLedger = () => {
         <td class="py-2.5 px-2 text-left text-slate-200">${esc(it.desc)}${it.memo ? `<span class="text-[11px] text-slate-500 ml-1">(${esc(it.memo)})</span>` : ''}</td>
         <td class="py-2.5 px-2 text-center font-semibold tabular ${it.type === 'income' ? 'text-emerald-400' : 'text-rose-400'}">${it.type === 'income' ? '+' : '-'}${it.amount.toLocaleString('ko-KR')}원</td>
         <td class="py-2.5 px-2 text-center whitespace-nowrap">${it.kind === 'fee'
-          ? `<button onclick="app.confirmCancelPayment('${it.id}')" class="text-[11px] px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 cursor-pointer">납부취소</button>`
+          ? `<button onclick="app.confirmCancelPayment('${it.id}')" class="text-[11px] px-2 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-medium cursor-pointer">납부취소</button>`
           : `<button onclick="app.openTxModal('${it.id}')" class="text-[11px] px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 mr-1 cursor-pointer">수정</button><button onclick="app.confirmDeleteTx('${it.id}')" class="text-[11px] px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 cursor-pointer">삭제</button>`
         }</td>
       </tr>`).join('');
@@ -433,7 +494,7 @@ const renderLedger = () => {
         </div>
         <div class="flex justify-end gap-1.5 pt-2 border-t border-slate-800">
           ${it.kind === 'fee'
-            ? `<button onclick="app.confirmCancelPayment('${it.id}')" class="text-[11px] px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 cursor-pointer">납부취소</button>`
+            ? `<button onclick="app.confirmCancelPayment('${it.id}')" class="text-[11px] px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-medium cursor-pointer">납부취소</button>`
             : `<button onclick="app.openTxModal('${it.id}')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 cursor-pointer">수정</button><button onclick="app.confirmDeleteTx('${it.id}')" class="text-[11px] px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 cursor-pointer">삭제</button>`
           }
         </div>
@@ -526,12 +587,16 @@ const renderMembers = () => {
 
 const renderConfig = () => {
   $('cfg-start-ym').value = state.settings.startYearMonth || '2026-01';
-  $('cfg-initial-balance').value = state.settings.initialBalance || 0;
+  setMoneyValue('cfg-initial-balance', state.settings.initialBalance || 0);
+  if (!$('cfg-new-fee-amt').value.trim()) setMoneyValue('cfg-new-fee-amt', 0);
   const hist = [...state.settings.feeHistory].sort((a, b) => a.effectiveMonth.localeCompare(b.effectiveMonth));
   $('cfg-fee-history').innerHTML = hist.map((h, i) => `
-    <div class="flex items-center justify-between bg-slate-950/60 border border-slate-800 rounded-lg px-3 py-2 text-xs">
-      <div class="tabular text-slate-200"><span class="text-sky-400 font-semibold">${esc(h.effectiveMonth)}</span> 부터 월 회비 <span class="font-bold text-slate-100">${fmtKRW(h.amount)}</span></div>
-      ${hist.length > 1 ? `<button onclick="app.deleteFeeHistory(${i})" class="text-[11px] text-rose-400 hover:text-rose-300 cursor-pointer">삭제</button>` : '<span class="text-[10px] text-slate-500">기본</span>'}
+    <div class="flex items-center justify-between gap-4 bg-slate-950/60 border border-slate-800 rounded-lg px-3 py-2 text-xs">
+      <div class="tabular text-slate-200 flex items-center gap-4 sm:gap-7">
+        <span class="shrink-0"><span class="text-sky-400 font-semibold">${esc(h.effectiveMonth)}</span> 부터</span>
+        <span class="shrink-0">월 회비 <span class="font-bold text-slate-100">${fmtKRW(h.amount)}</span></span>
+      </div>
+      ${hist.length > 1 ? `<button onclick="app.deleteFeeHistory(${i})" class="text-[11px] text-rose-400 hover:text-rose-300 shrink-0 cursor-pointer">삭제</button>` : '<span class="text-[10px] text-slate-500 shrink-0">기본</span>'}
     </div>`).join('');
 };
 
@@ -585,7 +650,7 @@ const computeAllocation = (memberId, startYM, totalAmount) => {
   const m = state.members.find(x => x.id === memberId);
   if (!m) return { ok: false, error: '회원을 선택해 주세요.' };
   if (!startYM) return { ok: false, error: '적용 시작월을 입력해 주세요.' };
-  let rem = Number(totalAmount || 0);
+  let rem = parseMoney(totalAmount);
   if (rem <= 0) return { ok: false, error: '납부 금액을 0원보다 크게 입력해 주세요.' };
 
   let cur = startYM;
@@ -621,9 +686,30 @@ window.app = {
   switchSettingSubTab(s) { ui.settingSubTab = s; renderSettings(); },
   closeModal(id) { $(id).classList.add('hidden'); },
   onDashMonthChange(v) { if (v) { ui.dashMonth = v; renderDashboard(); } },
+  shiftDashMonth(delta) {
+    ui.dashMonth = addMonths(ui.dashMonth || getCurrentYM(), delta);
+    renderDashboard();
+  },
   changeFeeYear(d) { ui.feeYear += d; renderFees(); },
   renderFees,
-  onLedgerFilterChange(reset) { if (reset) ui.ledgerLimit = getLedgerPageSize(); renderLedger(); },
+  onLedgerFilterChange(reset) {
+    const ySel = $('ledger-year-input').value;
+    if (ySel) ui.ledgerYear = Number(ySel);
+    if (reset) ui.ledgerLimit = getLedgerPageSize();
+    renderLedger();
+  },
+  shiftLedgerMonth(delta) {
+    const cur = $('ledger-month-input').value || getCurrentYM();
+    $('ledger-month-input').value = addMonths(cur, delta);
+    ui.ledgerLimit = getLedgerPageSize();
+    renderLedger();
+  },
+  shiftLedgerYear(delta) {
+    ui.ledgerYear = Number($('ledger-year-input').value || ui.ledgerYear || getCurrentYM().slice(0, 4)) + delta;
+    populateLedgerYears();
+    ui.ledgerLimit = getLedgerPageSize();
+    renderLedger();
+  },
   setLedgerType(t) { ui.ledgerType = t; ui.ledgerLimit = getLedgerPageSize(); renderLedger(); },
   loadMoreLedger() { ui.ledgerLimit += getLedgerPageSize(); renderLedger(); },
   setMemberFilter(f) { ui.memberFilter = f; renderMembers(); },
@@ -657,7 +743,7 @@ window.app = {
     const ym = startYM || getCurrentYM();
     $('pay-date').value = getLocalToday();
     $('pay-start-ym').value = ym;
-    $('pay-amount').value = getFeeForMonth(ym);
+    setMoneyValue('pay-amount', getFeeForMonth(ym));
     $('pay-memo').value = '';
     this.updatePaymentPreview();
     $('modal-payment').classList.remove('hidden');
@@ -669,7 +755,7 @@ window.app = {
       if (m && getPauseForMonth(m, cur)) { cur = addMonths(cur, 1); continue; }
       sum += getFeeForMonth(cur); got++; cur = addMonths(cur, 1);
     }
-    $('pay-amount').value = sum;
+    setMoneyValue('pay-amount', sum);
     this.updatePaymentPreview();
   },
   updatePaymentPreview() {
@@ -682,7 +768,7 @@ window.app = {
   },
   async submitPayment() {
     const memberId = $('pay-member').value, payDate = $('pay-date').value || getLocalToday();
-    const startYM = $('pay-start-ym').value, amount = Number($('pay-amount').value || 0), memo = $('pay-memo').value.trim();
+    const startYM = $('pay-start-ym').value, amount = parseMoney($('pay-amount').value), memo = $('pay-memo').value.trim();
     const res = computeAllocation(memberId, startYM, amount);
     if (!res.ok) return showAlert(res.error, res.duplicate ? '중복 납부 안내' : '입력 확인');
     res.items.forEach(it => state.payments.push({ id: uid(), memberId, month: it.month, amount: it.amount, payDate, memo }));
@@ -707,13 +793,17 @@ window.app = {
       if (!tx) return;
       $('tx-modal-title').textContent = '수입·지출 수정';
       this.setTxModalType(tx.type, tx.category);
-      $('tx-date').value = tx.date; $('tx-desc').value = tx.desc || '';
-      $('tx-amount').value = tx.amount; $('tx-memo').value = tx.memo || '';
+      $('tx-date').value = tx.date;
+      $('tx-desc').value = tx.desc || '';
+      setMoneyValue('tx-amount', tx.amount);
+      $('tx-memo').value = tx.memo || '';
     } else {
       $('tx-modal-title').textContent = '수입·지출 등록';
       this.setTxModalType('expense');
-      $('tx-date').value = getLocalToday(); $('tx-desc').value = '';
-      $('tx-amount').value = ''; $('tx-memo').value = '';
+      $('tx-date').value = getLocalToday();
+      $('tx-desc').value = '';
+      setMoneyValue('tx-amount', 0);
+      $('tx-memo').value = '';
     }
     $('modal-tx').classList.remove('hidden');
   },
@@ -724,12 +814,17 @@ window.app = {
     const cats = sortKo(state.settings.categories[type] || []);
     const list = keepCat && !cats.includes(keepCat) ? [keepCat, ...cats] : cats;
     $('tx-category').innerHTML = list.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
-    if (keepCat) $('tx-category').value = keepCat;
+    if (keepCat) {
+      $('tx-category').value = keepCat;
+    } else {
+      const defCat = type === 'expense' ? '식비' : '통장이자';
+      if (list.includes(defCat)) $('tx-category').value = defCat;
+    }
   },
   async submitTx() {
     const editId = $('tx-edit-id').value, type = ui.txModalType;
     const date = $('tx-date').value || getLocalToday(), category = $('tx-category').value;
-    const desc = $('tx-desc').value.trim(), amount = Number($('tx-amount').value || 0), memo = $('tx-memo').value.trim();
+    const desc = $('tx-desc').value.trim(), amount = parseMoney($('tx-amount').value), memo = $('tx-memo').value.trim();
     if (!desc) return showAlert('내용을 입력해 주세요.');
     if (amount <= 0) return showAlert('금액을 0원보다 크게 입력해 주세요.');
     if (editId) {
@@ -825,19 +920,20 @@ window.app = {
 
   async saveBasicSettings() {
     state.settings.startYearMonth = $('cfg-start-ym').value || '2026-01';
-    state.settings.initialBalance = Number($('cfg-initial-balance').value || 0);
+    state.settings.initialBalance = parseMoney($('cfg-initial-balance').value, true);
     renderAll();
     await saveState('회비 설정이 저장되었습니다.');
   },
   async addFeeHistory() {
-    const ym = $('cfg-new-fee-ym').value, amt = Number($('cfg-new-fee-amt').value || 0);
+    const ym = $('cfg-new-fee-ym').value, amt = parseMoney($('cfg-new-fee-amt').value);
     if (!ym) return showAlert('적용 시작월을 선택해 주세요.');
     if (amt <= 0) return showAlert('월 회비를 0원보다 크게 입력해 주세요.');
     const idx = state.settings.feeHistory.findIndex(h => h.effectiveMonth === ym);
     if (idx >= 0) state.settings.feeHistory[idx].amount = amt;
     else state.settings.feeHistory.push({ effectiveMonth: ym, amount: amt });
     state.settings.feeHistory.sort((a, b) => a.effectiveMonth.localeCompare(b.effectiveMonth));
-    $('cfg-new-fee-ym').value = ''; $('cfg-new-fee-amt').value = '';
+    $('cfg-new-fee-ym').value = '';
+    setMoneyValue('cfg-new-fee-amt', 0);
     renderAll();
     await saveState('월 회비 변경 이력이 추가되었습니다.');
   },
@@ -934,7 +1030,7 @@ window.app = {
     const targetCnt = state.members.filter(m => isActiveTargetAt(m, curYM)).length;
     const sumRows = [
       ['동기모임 회비 인수인계 요약 보고서'], ['작성일', getLocalToday()], ['관리 시작월', state.settings.startYearMonth],
-      ['기초잔액(2025년 말)', Number(state.settings.initialBalance || 0)], ['누적 회비수입', totalFee], ['누적 기타수입', totalOther],
+      ['초기잔액(2025년 말)', Number(state.settings.initialBalance || 0)], ['누적 회비수입', totalFee], ['누적 기타수입', totalOther],
       ['누적 총지출', totalExp], ['현재 총잔액', getTotalBalance()], ['전체 회원수', state.members.length],
       ['현재 납부대상 인원', targetCnt], ['현재 미대상 인원', state.members.length - targetCnt], [],
       ['연도', '회비수입', '기타수입', '총수입', '총지출', '연간 차액']
@@ -987,7 +1083,8 @@ window.app = {
   }
 };
 
-// 초기 필터 세팅 및 Firebase 실행
+// 초기 입력 이벤트·필터 세팅 및 Firebase 실행
+bindMoneyInputs();
 $('ledger-month-input').value = getCurrentYM();
 $('ledger-range-start').value = `${getCurrentYM().slice(0, 4)}-01`;
 $('ledger-range-end').value = getCurrentYM();
