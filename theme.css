@@ -8,6 +8,8 @@
   --bg-sub: #e9eef5;
   --bg-muted: #e1e7f0;
   --bg-hover: #d4dde9;
+  --bg-fee-even: #e4ebf4;      /* 회비관리 짝수 행 옅은 배경 */
+  --bg-fee-hover: #dae4f0;     /* 회비관리 마우스 올린 행 배경 */
   --border-main: #c2cddc;
   --border-strong: #94a3b8;
   --text-main: #0f172a;
@@ -185,10 +187,24 @@ html.dark table.fee-matrix tbody td.fee-sticky-2 {
   background-color: var(--bg-card);
 }
 
-html.dark table.fee-matrix tbody tr:hover td.fee-sticky-0,
-html.dark table.fee-matrix tbody tr:hover td.fee-sticky-1,
-html.dark table.fee-matrix tbody tr:hover td.fee-sticky-2 {
-  background-color: #eaeff6;
+/* 회비 관리 표 짝수 행(일련번호 짝수) 옅은 배경색 */
+html.dark table.fee-matrix tbody tr:nth-child(even) > td,
+html.dark table.fee-matrix tbody tr:nth-child(even) > td.fee-sticky-0,
+html.dark table.fee-matrix tbody tr:nth-child(even) > td.fee-sticky-1,
+html.dark table.fee-matrix tbody tr:nth-child(even) > td.fee-sticky-2 {
+  background-color: var(--bg-fee-even);
+}
+
+html.dark #fee-matrix-body tr:nth-child(even) .bg-slate-900 {
+  background-color: #dae2ec;
+  color: #5b6c82;
+}
+
+html.dark table.fee-matrix tbody tr:hover > td,
+html.dark table.fee-matrix tbody tr:hover > td.fee-sticky-0,
+html.dark table.fee-matrix tbody tr:hover > td.fee-sticky-1,
+html.dark table.fee-matrix tbody tr:hover > td.fee-sticky-2 {
+  background-color: var(--bg-fee-hover);
 }
 
 html.dark table.fee-matrix .fee-sticky-2 {
