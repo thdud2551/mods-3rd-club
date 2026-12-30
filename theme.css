@@ -1,19 +1,19 @@
 /* =========================================================
-   동기모임 회비 관리 — 화이트 & 연회색 라이트 테마 (theme.css)
+   동기모임 회비 관리 — 화이트 & 연회색 라이트 테마 + 모바일 최적화
    ========================================================= */
 :root {
-  --bg-page: #f1f5f9;          /* 전체 연회색 배경 */
+  --bg-page: #f1f5f9;
   --bg-header: rgba(255, 255, 255, 0.96);
-  --bg-card: #ffffff;          /* 카드·모달 화이트 배경 */
-  --bg-sub: #f8fafc;           /* 카드 안쪽 보조 영역 */
-  --bg-muted: #f1f5f9;         /* 표 헤더·보조 버튼·탭 바 */
-  --bg-hover: #e2e8f0;         /* 버튼 호버 */
-  --border-main: #e2e8f0;      /* 기본 연회색 테두리 */
-  --border-strong: #cbd5e1;    /* 입력창·구분선 테두리 */
-  --text-main: #0f172a;        /* 진한 기본 글씨 */
-  --text-sub: #334155;         /* 보조 글씨 */
-  --text-muted: #64748b;       /* 설명·라벨 글씨 */
-  --text-dim: #94a3b8;         /* 비활성 글씨 */
+  --bg-card: #ffffff;
+  --bg-sub: #f8fafc;
+  --bg-muted: #f1f5f9;
+  --bg-hover: #e2e8f0;
+  --border-main: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text-main: #0f172a;
+  --text-sub: #334155;
+  --text-muted: #64748b;
+  --text-dim: #94a3b8;
 }
 
 /* 1. 전체 배경 · 헤더 · 카드 */
@@ -47,20 +47,35 @@ html.dark .bg-slate-800\/60 {
   background-color: var(--bg-muted);
 }
 
-html.dark .bg-slate-800\/40 {
-  background-color: #f8fafc;
-}
+html.dark .bg-slate-800\/40 { background-color: #f8fafc; }
+html.dark .bg-slate-700\/70 { background-color: #e2e8f0; }
 
-html.dark .bg-slate-700\/70 {
-  background-color: #e2e8f0;
-}
-
-/* 입력창과 드롭다운은 화이트 배경 + 선명한 테두리 */
+/* 입력창 및 드롭다운 (모바일 month/date 튀어나옴 방지 및 높이 통일) */
 html.dark input:not([type="checkbox"]):not([type="file"]),
 html.dark select {
   background-color: #ffffff;
   border-color: var(--border-strong);
   color: var(--text-main);
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+html.dark input[type="month"],
+html.dark input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+html.dark .cfg-uniform-input {
+  width: 100%;
+  height: 2.5rem;
+  line-height: 1.25rem;
+}
+
+html.dark .cfg-fee-input {
+  height: 2.25rem;
+  line-height: 1.25rem;
 }
 
 html.dark input:not([type="checkbox"]):not([type="file"]):focus,
@@ -70,7 +85,6 @@ html.dark select:focus {
   box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
 }
 
-/* 날짜·월 선택 달력 아이콘 (다크모드 반전 해제) */
 html.dark input[type="month"]::-webkit-calendar-picker-indicator,
 html.dark input[type="date"]::-webkit-calendar-picker-indicator {
   filter: none;
@@ -78,17 +92,14 @@ html.dark input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 /* 테두리 및 구분선 */
-html.dark .border-slate-800 {
-  border-color: var(--border-main);
-}
+html.dark .border-slate-800,
+html.dark .border-slate-800\/70 { border-color: var(--border-main); }
 
 html.dark .border-slate-700,
 html.dark .border-slate-700\/70,
 html.dark .border-slate-700\/60,
 html.dark .border-slate-700\/50,
-html.dark .border-slate-600 {
-  border-color: var(--border-strong);
-}
+html.dark .border-slate-600 { border-color: var(--border-strong); }
 
 html.dark .divide-slate-800 > :not([hidden]) ~ :not([hidden]),
 html.dark .divide-slate-800\/70 > :not([hidden]) ~ :not([hidden]) {
@@ -97,19 +108,13 @@ html.dark .divide-slate-800\/70 > :not([hidden]) ~ :not([hidden]) {
 
 /* 호버 효과 */
 html.dark .hover\:bg-slate-700:hover,
-html.dark .hover\:bg-slate-700\/60:hover {
-  background-color: var(--bg-hover);
-}
+html.dark .hover\:bg-slate-700\/60:hover { background-color: var(--bg-hover); }
 
 html.dark .hover\:bg-slate-800\/40:hover,
 html.dark .hover\:bg-slate-800\/35:hover,
-html.dark .hover\:bg-slate-800\/25:hover {
-  background-color: #f8fafc;
-}
+html.dark .hover\:bg-slate-800\/25:hover { background-color: #f8fafc; }
 
-html.dark .hover\:text-slate-200:hover {
-  color: var(--text-main);
-}
+html.dark .hover\:text-slate-200:hover { color: var(--text-main); }
 
 /* 2. 글씨 색상 명암비 보정 */
 html.dark .text-slate-100 { color: var(--text-main); }
@@ -119,7 +124,6 @@ html.dark .text-slate-400 { color: var(--text-muted); }
 html.dark .text-slate-500 { color: var(--text-dim); }
 html.dark .text-slate-600 { color: #94a3b8; }
 
-/* 포인트 색상 (밝은 배경에서 선명하게) */
 html.dark .text-emerald-400 { color: #059669; }
 html.dark .text-emerald-300 { color: #047857; }
 html.dark .text-emerald-200 { color: #065f46; }
@@ -137,66 +141,65 @@ html.dark .text-sky-300 { color: #0369a1; }
 
 /* 3. 상태 뱃지 · 회비 매트릭스 셀 */
 html.dark .bg-emerald-500\/15,
-html.dark .bg-emerald-500\/10 {
-  background-color: #ecfdf5;
-}
-html.dark .bg-emerald-500\/20 {
-  background-color: #d1fae5;
-}
+html.dark .bg-emerald-500\/10 { background-color: #ecfdf5; }
+html.dark .bg-emerald-500\/20 { background-color: #d1fae5; }
 html.dark .border-emerald-500\/30,
-html.dark .border-emerald-500\/20 {
-  border-color: #a7f3d0;
-}
+html.dark .border-emerald-500\/20 { border-color: #a7f3d0; }
 
 html.dark .bg-rose-500\/15,
-html.dark .bg-rose-500\/10 {
-  background-color: #fff1f2;
-}
-html.dark .bg-rose-500\/20 {
-  background-color: #ffe4e6;
-}
+html.dark .bg-rose-500\/10 { background-color: #fff1f2; }
+html.dark .bg-rose-500\/20 { background-color: #ffe4e6; }
 html.dark .border-rose-500\/30,
-html.dark .border-rose-500\/20 {
-  border-color: #fecdd3;
-}
+html.dark .border-rose-500\/20 { border-color: #fecdd3; }
 
 html.dark .bg-amber-500\/15,
-html.dark .bg-amber-500\/10 {
-  background-color: #fffbeb;
-}
+html.dark .bg-amber-500\/10 { background-color: #fffbeb; }
 html.dark .border-amber-500\/30,
-html.dark .border-amber-500\/25 {
-  border-color: #fde68a;
-}
+html.dark .border-amber-500\/25 { border-color: #fde68a; }
 
-html.dark .bg-sky-500\/15 {
-  background-color: #e0f2fe;
-}
-html.dark .border-sky-500\/30 {
-  border-color: #bae6fd;
-}
+html.dark .bg-sky-500\/15 { background-color: #e0f2fe; }
+html.dark .border-sky-500\/30 { border-color: #bae6fd; }
 
-/* 회비 매트릭스 비대상·미가입 셀 */
 html.dark #fee-matrix-body .bg-slate-900 {
   background-color: #f1f5f9;
   color: #94a3b8;
   box-shadow: none;
 }
 
-/* 수납률 프로그레스 바 배경 */
-html.dark #dash-rate-bar {
-  background-color: #0284c7;
+/* 회비 관리 표 틀고정(이름·납부현황) 불투명 배경 및 스크롤 경계 그림자 */
+html.dark table.fee-matrix thead th.fee-sticky-1,
+html.dark table.fee-matrix thead th.fee-sticky-2 {
+  background-color: var(--bg-muted);
 }
 
-/* 로그인 버튼 & 모달 배경 & 토스트 알림 */
+html.dark table.fee-matrix tbody td.fee-sticky-1,
+html.dark table.fee-matrix tbody td.fee-sticky-2 {
+  background-color: var(--bg-card);
+}
+
+html.dark table.fee-matrix tbody tr:hover td.fee-sticky-1,
+html.dark table.fee-matrix tbody tr:hover td.fee-sticky-2 {
+  background-color: #f8fafc;
+}
+
+html.dark table.fee-matrix .fee-sticky-2 {
+  box-shadow: 3px 0 6px -2px rgba(15, 23, 42, 0.12);
+}
+
+@media (min-width: 1024px) {
+  html.dark table.fee-matrix .fee-sticky-2 {
+    box-shadow: none;
+  }
+}
+
+html.dark #dash-rate-bar { background-color: #0284c7; }
+
 html.dark #btn-google-login {
   background-color: #ffffff;
   border: 1px solid #cbd5e1;
   color: #0f172a;
 }
-html.dark #btn-google-login:hover {
-  background-color: #f8fafc;
-}
+html.dark #btn-google-login:hover { background-color: #f8fafc; }
 
 html.dark .bg-black\/70 {
   background-color: rgba(15, 23, 42, 0.45);
@@ -209,11 +212,10 @@ html.dark #toast {
   color: #f8fafc;
 }
 
-/* 스크롤바 */
 html.dark .scrollbar-thin::-webkit-scrollbar-track { background: #f1f5f9; }
 html.dark .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; }
 
-/* 4. 상단 탭 메뉴 (대시보드 ~ 설정) */
+/* 4. 상단 탭 메뉴 (PC) */
 html.dark header nav {
   display: flex;
   gap: 0.5rem;
@@ -242,7 +244,6 @@ html.dark header nav .tab-btn:not(.text-sky-400):hover {
   color: #0f172a;
 }
 
-/* 선택된 탭 강조 */
 html.dark header nav .tab-btn.text-sky-400 {
   background-color: #e0f2fe;
   border-color: #38bdf8;
@@ -251,20 +252,32 @@ html.dark header nav .tab-btn.text-sky-400 {
   box-shadow: 0 1px 4px rgba(2, 132, 199, 0.15);
 }
 
-/* 탭 앞 아이콘 */
 html.dark .tab-btn[data-tab="dashboard"]::before { content: "📊"; font-size: 1rem; }
 html.dark .tab-btn[data-tab="fees"]::before      { content: "💳"; font-size: 1rem; }
 html.dark .tab-btn[data-tab="ledger"]::before    { content: "🧾"; font-size: 1rem; }
 html.dark .tab-btn[data-tab="settings"]::before  { content: "⚙️"; font-size: 1rem; }
 
-/* 모바일 탭 여백 */
+/* 5. 모바일 상단 탭: 한 화면 4등분 맞춤 (좌우 스크롤 없음) */
 @media (max-width: 640px) {
   html.dark header nav {
-    gap: 0.35rem;
-    padding: 0.4rem 0 0.6rem;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.3rem;
+    padding: 0.35rem 0 0.55rem;
+    overflow-x: visible;
   }
   html.dark header nav .tab-btn {
-    font-size: 0.88rem;
-    padding: 0.48rem 0.82rem;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.15rem;
+    width: 100%;
+    padding: 0.42rem 0.15rem;
+    font-size: 0.74rem;
+    line-height: 1.15;
+    border-radius: 0.6rem;
+  }
+  html.dark .tab-btn::before {
+    font-size: 0.95rem !important;
+    line-height: 1;
   }
 }

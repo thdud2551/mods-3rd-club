@@ -4,6 +4,9 @@ import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstat
 import { firebaseConfig } from "./firebase-config.js";
 
 const $ = (id) => document.getElementById(id);
+const isMobile = () => window.innerWidth < 640;
+const getLedgerPageSize = () => (isMobile() ? 10 : 20);
+
 const getLocalToday = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -80,9 +83,10 @@ const ui = {
   dashMonth: getCurrentYM(),
   feeYear: Number(getCurrentYM().slice(0, 4)),
   ledgerType: 'all',
-  ledgerLimit: 20,
+  ledgerLimit: getLedgerPageSize(),
   memberFilter: 'target',
   txModalType: 'expense',
+  catOpen: { income: false, expense: false },
   draftPauses: [],
   confirmCb: null
 };
@@ -245,6 +249,7 @@ const renderDashboard = () => {
       : unpaidNames.map(n => `<span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">${esc(n)}</span>`).join('');
 
   const recent = buildCombinedLedger().slice(0, 5);
+  // PC 테이블
   $('dash-recent-body').innerHTML = recent.length === 0
     ? '<tr><td colspan="5" class="py-8 text-center text-slate-500">등록된 내역이 없습니다.</td></tr>'
     : recent.map(it => `<tr class="hover:bg-slate-800/40">
@@ -254,6 +259,22 @@ const renderDashboard = () => {
         <td class="py-2.5 px-2 text-left sm:text-center text-slate-200 truncate max-w-[200px]">${esc(it.desc)}</td>
         <td class="py-2.5 px-2 text-center font-semibold tabular ${it.type === 'income' ? 'text-emerald-400' : 'text-rose-400'}">${it.type === 'income' ? '+' : '-'}${it.amount.toLocaleString('ko-KR')}원</td>
       </tr>`).join('');
+
+  // 모바일 카드
+  $('dash-recent-cards').innerHTML = recent.length === 0
+    ? '<div class="py-6 text-center text-xs text-slate-500">등록된 내역이 없습니다.</div>'
+    : recent.map(it => `
+      <div class="bg-slate-950/50 border border-slate-800 rounded-xl p-3 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-[11px] text-slate-400 tabular shrink-0">${esc(it.date)}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-full shrink-0 ${it.type === 'income' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">${it.type === 'income' ? '수입' : '지출'}</span>
+            <span class="text-[11px] text-slate-400 truncate">${esc(it.category)}</span>
+          </div>
+          <span class="text-xs font-bold tabular shrink-0 ${it.type === 'income' ? 'text-emerald-400' : 'text-rose-400'}">${it.type === 'income' ? '+' : '-'}${it.amount.toLocaleString('ko-KR')}원</span>
+        </div>
+        <div class="text-xs text-slate-200 leading-snug break-words">${esc(it.desc)}${it.memo ? `<span class="text-[11px] text-slate-500 ml-1">(${esc(it.memo)})</span>` : ''}</div>
+      </div>`).join('');
 };
 
 const renderFees = () => {
@@ -302,24 +323,24 @@ const renderFees = () => {
       if (info.status === 'paid') {
         sum += Number(info.payment.amount || 0);
         const tip = `${info.payment.payDate} · ${fmtKRW(info.payment.amount)}${info.payment.memo ? ' · ' + info.payment.memo : ''}`;
-        return `<td class="p-0.5 border-r border-slate-800/70"><button onclick="app.confirmCancelPayment('${info.payment.id}')" title="${esc(tip)}" class="w-full py-2 px-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 matrix-cell tabular transition cursor-pointer">${esc(shortDate(info.payment.payDate))}</button></td>`;
+        return `<td class="p-0.5 border-b border-r border-slate-800/70"><button onclick="app.confirmCancelPayment('${info.payment.id}')" title="${esc(tip)}" class="w-full py-2 px-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 matrix-cell tabular whitespace-nowrap transition cursor-pointer">${esc(shortDate(info.payment.payDate))}</button></td>`;
       }
       if (info.status === 'paused') {
-        return `<td class="p-0.5 border-r border-slate-800/70"><div title="${esc(info.pause?.reason || '면제')}" class="w-full py-2 px-0.5 rounded bg-amber-500/10 border border-amber-500/25 text-amber-300 matrix-cell">면제</div></td>`;
+        return `<td class="p-0.5 border-b border-r border-slate-800/70"><div title="${esc(info.pause?.reason || '면제')}" class="w-full py-2 px-0.5 rounded bg-amber-500/10 border border-amber-500/25 text-amber-300 matrix-cell whitespace-nowrap">면제</div></td>`;
       }
       if (info.status === 'unpaid') {
         const due = ym <= curYM;
-        return `<td class="p-0.5 border-r border-slate-800/70"><button onclick="app.openPaymentModal('${m.id}','${ym}')" class="w-full py-2 px-0.5 rounded transition matrix-cell cursor-pointer ${due ? 'bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300' : 'bg-slate-800/40 hover:bg-slate-700/60 border border-slate-700/50 text-slate-500'}">${due ? '미납' : '-'}</button></td>`;
+        return `<td class="p-0.5 border-b border-r border-slate-800/70"><button onclick="app.openPaymentModal('${m.id}','${ym}')" class="w-full py-2 px-0.5 rounded transition matrix-cell whitespace-nowrap cursor-pointer ${due ? 'bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300' : 'bg-slate-800/40 hover:bg-slate-700/60 border border-slate-700/50 text-slate-500'}">${due ? '미납' : '-'}</button></td>`;
       }
       const lbl = info.status === 'before-join' ? '-' : (info.status === 'left' ? '탈퇴' : '미대상');
-      return `<td class="p-0.5 border-r border-slate-800/70"><div class="w-full py-2 px-0.5 rounded bg-slate-900 text-slate-600 matrix-cell">${lbl}</div></td>`;
+      return `<td class="p-0.5 border-b border-r border-slate-800/70"><div class="w-full py-2 px-0.5 rounded bg-slate-900 text-slate-600 matrix-cell whitespace-nowrap">${lbl}</div></td>`;
     }).join('');
 
     return `<tr class="hover:bg-slate-800/25">
-      <td class="py-2 px-1 font-semibold text-slate-200 border-r border-slate-700/70 truncate" title="${esc(m.name)}">${esc(m.name)}</td>
-      <td class="py-1.5 px-0.5 border-r border-slate-700/70">${statusBadge}</td>
+      <td class="fee-sticky-1 sticky left-0 z-10 py-2 px-1 font-semibold text-slate-200 border-b border-r border-slate-700/70 truncate max-w-[68px] lg:max-w-[74px]" title="${esc(m.name)}">${esc(m.name)}</td>
+      <td class="fee-sticky-2 sticky left-[68px] lg:left-[74px] z-10 py-1.5 px-0.5 border-b border-r border-slate-700/70">${statusBadge}</td>
       ${cells}
-      <td class="py-2 px-1 font-semibold text-emerald-400 tabular matrix-cell">${sum > 0 ? sum.toLocaleString('ko-KR') : '-'}</td>
+      <td class="py-2 px-1 font-semibold text-emerald-400 tabular matrix-cell border-b border-slate-800/70 whitespace-nowrap">${sum > 0 ? sum.toLocaleString('ko-KR') : '-'}</td>
     </tr>`;
   }).join('');
 };
@@ -367,6 +388,8 @@ const renderLedger = () => {
 
   $('ledger-count-info').textContent = `총 ${filtered.length}건`;
   const visible = filtered.slice(0, ui.ledgerLimit);
+
+  // PC 테이블
   $('ledger-body').innerHTML = visible.length === 0
     ? '<tr><td colspan="6" class="py-10 text-center text-slate-500">해당 조건의 내역이 없습니다.</td></tr>'
     : visible.map(it => `<tr class="hover:bg-slate-800/35">
@@ -380,6 +403,31 @@ const renderLedger = () => {
           : `<button onclick="app.openTxModal('${it.id}')" class="text-[11px] px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 mr-1 cursor-pointer">수정</button><button onclick="app.confirmDeleteTx('${it.id}')" class="text-[11px] px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 cursor-pointer">삭제</button>`
         }</td>
       </tr>`).join('');
+
+  // 모바일 카드
+  $('ledger-cards').innerHTML = visible.length === 0
+    ? '<div class="bg-slate-900 border border-slate-800 rounded-xl py-10 text-center text-xs text-slate-500">해당 조건의 내역이 없습니다.</div>'
+    : visible.map(it => `
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-xs text-slate-400 tabular shrink-0">${esc(it.date)}</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full shrink-0 ${it.type === 'income' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">${it.type === 'income' ? '수입' : '지출'}</span>
+            <span class="text-xs text-slate-300 font-medium truncate">${esc(it.category)}</span>
+          </div>
+          <span class="text-sm font-bold tabular shrink-0 ${it.type === 'income' ? 'text-emerald-400' : 'text-rose-400'}">${it.type === 'income' ? '+' : '-'}${it.amount.toLocaleString('ko-KR')}원</span>
+        </div>
+        <div class="text-xs text-slate-200 leading-relaxed break-words">
+          ${esc(it.desc)}
+          ${it.memo ? `<div class="text-[11px] text-slate-500 mt-0.5">메모: ${esc(it.memo)}</div>` : ''}
+        </div>
+        <div class="flex justify-end gap-1.5 pt-2 border-t border-slate-800">
+          ${it.kind === 'fee'
+            ? `<button onclick="app.confirmCancelPayment('${it.id}')" class="text-[11px] px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 cursor-pointer">납부취소</button>`
+            : `<button onclick="app.openTxModal('${it.id}')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 cursor-pointer">수정</button><button onclick="app.confirmDeleteTx('${it.id}')" class="text-[11px] px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 cursor-pointer">삭제</button>`
+          }
+        </div>
+      </div>`).join('');
 
   const remain = filtered.length - visible.length;
   $('ledger-more-wrap').classList.toggle('hidden', remain <= 0);
@@ -404,6 +452,8 @@ const renderMembers = () => {
     btn.className = `mfilter-btn px-3 py-1.5 text-xs font-medium rounded-md transition cursor-pointer ${f === ui.memberFilter ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-slate-200'}`;
   });
   const list = sorted.filter(m => ui.memberFilter === 'all' ? true : ui.memberFilter === 'target' ? isActiveTargetAt(m, curYM) : !isActiveTargetAt(m, curYM));
+
+  // PC 테이블
   $('member-list-body').innerHTML = list.length === 0
     ? '<tr><td colspan="6" class="py-10 text-center text-slate-500">해당 조건의 회원이 없습니다.</td></tr>'
     : list.map(m => {
@@ -425,6 +475,43 @@ const renderMembers = () => {
           </td>
         </tr>`;
       }).join('');
+
+  // 모바일 카드
+  $('member-cards').innerHTML = list.length === 0
+    ? '<div class="bg-slate-900 border border-slate-800 rounded-xl py-10 text-center text-xs text-slate-500">해당 조건의 회원이 없습니다.</div>'
+    : list.map(m => {
+        const act = isActiveTargetAt(m, curYM);
+        const autoLeft = m.isTarget && m.leaveMonth && curYM >= m.leaveMonth;
+        const pCnt = (m.pauses || []).length;
+        const pHtml = pCnt > 0
+          ? `<button onclick="app.openPauseViewModal('${m.id}')" class="text-[11px] px-2.5 py-0.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-medium cursor-pointer">이력 보기 (${pCnt})</button>`
+          : '<span class="text-slate-500">이력 없음</span>';
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-sm font-bold text-slate-100 truncate">${esc(m.name)}</span>
+                <span class="text-[11px] px-2 py-0.5 rounded-full shrink-0 ${act ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-700/70 text-slate-300'}">${act ? '납부대상' : '미대상'}</span>
+                ${autoLeft ? '<span class="text-[10px] text-amber-400 shrink-0">탈퇴 전환</span>' : ''}
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="app.openMemberModal('${m.id}')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 cursor-pointer">수정</button>
+                <button onclick="app.confirmDeleteMember('${m.id}')" class="text-[11px] px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 cursor-pointer">삭제</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800 text-xs">
+              <div>
+                <div class="text-[11px] text-slate-400 mb-0.5">가입월 / 탈퇴월</div>
+                <div class="text-slate-200 tabular">${esc(m.joinMonth || '-')} ~ ${esc(m.leaveMonth || '')}</div>
+              </div>
+              <div>
+                <div class="text-[11px] text-slate-400 mb-0.5">중지기간(면제)</div>
+                <div>${pHtml}</div>
+              </div>
+            </div>
+            ${m.note ? `<div class="text-xs text-slate-400 pt-1.5 border-t border-slate-800/70"><span class="text-slate-500 mr-1">비고:</span>${esc(m.note)}</div>` : ''}
+          </div>`;
+      }).join('');
 };
 
 const renderConfig = () => {
@@ -438,16 +525,30 @@ const renderConfig = () => {
     </div>`).join('');
 };
 
+const syncCategoryAccordion = () => {
+  ['income', 'expense'].forEach(type => {
+    const body = $(`cat-${type}-body`);
+    const arrow = $(`cat-${type}-arrow`);
+    const open = !!ui.catOpen[type];
+    body.className = `${open ? 'block' : 'hidden sm:block'} mt-3 space-y-3`;
+    if (arrow) arrow.textContent = open ? '접기 ▴' : '펼치기 ▾';
+  });
+};
+
 const renderCategories = () => {
   ['income', 'expense'].forEach(type => {
     state.settings.categories[type] = sortKo(state.settings.categories[type] || []);
-    $(`cat-${type}-list`).innerHTML = state.settings.categories[type].map((cat, idx) => `
+    const arr = state.settings.categories[type];
+    const cntEl = $(`cat-${type}-count`);
+    if (cntEl) cntEl.textContent = `(${arr.length})`;
+    $(`cat-${type}-list`).innerHTML = arr.map((cat, idx) => `
       <div class="flex items-center gap-1.5">
         <input type="text" id="cat-${type}-${idx}" value="${esc(cat)}" class="flex-1 min-w-0 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-100" />
         <button onclick="app.renameCategory('${type}', ${idx})" class="text-[11px] px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 shrink-0 cursor-pointer">변경</button>
         <button onclick="app.deleteCategory('${type}', ${idx})" class="text-[11px] px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 shrink-0 cursor-pointer">삭제</button>
       </div>`).join('');
   });
+  syncCategoryAccordion();
 };
 
 const renderBackups = () => {
@@ -506,16 +607,21 @@ const downloadJson = (obj, filename) => {
 
 window.app = {
   async logout() { if (unsubMain) { unsubMain(); unsubMain = null; } isDataLoaded = false; await signOut(fbAuth); },
-  switchTab(t) { ui.tab = t; renderAll(); },
+  switchTab(t) { ui.tab = t; if (t === 'ledger') ui.ledgerLimit = getLedgerPageSize(); renderAll(); },
   switchSettingSubTab(s) { ui.settingSubTab = s; renderSettings(); },
   closeModal(id) { $(id).classList.add('hidden'); },
   onDashMonthChange(v) { if (v) { ui.dashMonth = v; renderDashboard(); } },
   changeFeeYear(d) { ui.feeYear += d; renderFees(); },
   renderFees,
-  onLedgerFilterChange(reset) { if (reset) ui.ledgerLimit = 20; renderLedger(); },
-  setLedgerType(t) { ui.ledgerType = t; ui.ledgerLimit = 20; renderLedger(); },
-  loadMoreLedger() { ui.ledgerLimit += 20; renderLedger(); },
+  onLedgerFilterChange(reset) { if (reset) ui.ledgerLimit = getLedgerPageSize(); renderLedger(); },
+  setLedgerType(t) { ui.ledgerType = t; ui.ledgerLimit = getLedgerPageSize(); renderLedger(); },
+  loadMoreLedger() { ui.ledgerLimit += getLedgerPageSize(); renderLedger(); },
   setMemberFilter(f) { ui.memberFilter = f; renderMembers(); },
+  toggleCategoryBox(type) {
+    if (!isMobile()) return;
+    ui.catOpen[type] = !ui.catOpen[type];
+    syncCategoryAccordion();
+  },
 
   openPauseViewModal(memberId) {
     const m = state.members.find(x => x.id === memberId);
