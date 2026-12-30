@@ -2,18 +2,18 @@
    동기모임 회비 관리 — 소프트 그레이 톤 라이트 테마 + 모바일 최적화
    ========================================================= */
 :root {
-  --bg-page: #dce3ec;          /* 차분한 연회색 전체 배경 */
+  --bg-page: #dce3ec;
   --bg-header: rgba(242, 245, 249, 0.97);
-  --bg-card: #f4f6f9;          /* 눈부시지 않은 소프트 그레이 카드 */
-  --bg-sub: #e9eef5;           /* 카드 안쪽 보조 영역 */
-  --bg-muted: #e1e7f0;         /* 표 헤더·보조 버튼·탭 영역 */
-  --bg-hover: #d4dde9;         /* 호버 배경 */
-  --border-main: #c2cddc;      /* 선명한 카드/구분선 테두리 */
-  --border-strong: #94a3b8;    /* 뚜렷한 입력창/표 테두리 */
-  --text-main: #0f172a;        /* 진한 기본 글자 */
-  --text-sub: #1e293b;         /* 보조 글자 */
-  --text-muted: #475569;       /* 라벨·설명 글자 */
-  --text-dim: #64748b;         /* 비활성 글자 */
+  --bg-card: #f4f6f9;
+  --bg-sub: #e9eef5;
+  --bg-muted: #e1e7f0;
+  --bg-hover: #d4dde9;
+  --border-main: #c2cddc;
+  --border-strong: #94a3b8;
+  --text-main: #0f172a;
+  --text-sub: #1e293b;
+  --text-muted: #475569;
+  --text-dim: #64748b;
 }
 
 /* 1. 전체 배경 · 헤더 · 카드 */
@@ -50,7 +50,7 @@ html.dark .bg-slate-800\/60 {
 html.dark .bg-slate-800\/40 { background-color: #edf1f7; }
 html.dark .bg-slate-700\/70 { background-color: #d6dfe9; }
 
-/* 입력창 및 드롭다운 (선명한 테두리, 숫자 오른쪽 정렬, 날짜/월 전체 클릭 커서) */
+/* 입력창 및 드롭다운 */
 html.dark input:not([type="checkbox"]):not([type="file"]),
 html.dark select {
   background-color: #fcfdff;
@@ -172,17 +172,20 @@ html.dark #fee-matrix-body .bg-slate-900 {
   box-shadow: none;
 }
 
-/* 회비 관리 표 틀고정(이름·납부현황) 불투명 배경 및 스크롤 경계 그림자 */
+/* 회비 관리 표 틀고정(No·이름·납부현황) 불투명 배경 및 스크롤 경계 그림자 */
+html.dark table.fee-matrix thead th.fee-sticky-0,
 html.dark table.fee-matrix thead th.fee-sticky-1,
 html.dark table.fee-matrix thead th.fee-sticky-2 {
   background-color: var(--bg-muted);
 }
 
+html.dark table.fee-matrix tbody td.fee-sticky-0,
 html.dark table.fee-matrix tbody td.fee-sticky-1,
 html.dark table.fee-matrix tbody td.fee-sticky-2 {
   background-color: var(--bg-card);
 }
 
+html.dark table.fee-matrix tbody tr:hover td.fee-sticky-0,
 html.dark table.fee-matrix tbody tr:hover td.fee-sticky-1,
 html.dark table.fee-matrix tbody tr:hover td.fee-sticky-2 {
   background-color: #eaeff6;

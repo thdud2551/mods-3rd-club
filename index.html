@@ -26,7 +26,7 @@
     .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
     .matrix-cell { font-size: 10.5px; line-height: 1.25; letter-spacing: -0.02em; }
   </style>
-  <link rel="stylesheet" href="theme.css?v=4" />
+  <link rel="stylesheet" href="theme.css?v=5" />
 </head>
 <body class="min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-100">
 
@@ -220,21 +220,22 @@
             <table class="fee-matrix w-full min-w-[920px] lg:min-w-0 lg:table-fixed border-separate border-spacing-0 text-center">
               <thead class="bg-slate-800/80 text-slate-300 text-xs">
                 <tr>
-                  <th class="fee-sticky-1 sticky left-0 z-20 py-2.5 px-1 font-semibold w-[64px] min-w-[64px] max-w-[64px] border-b border-r border-slate-700/70">이름</th>
-                  <th class="fee-sticky-2 sticky left-[64px] z-20 py-2.5 px-1 font-semibold w-[62px] min-w-[62px] max-w-[62px] border-b border-r border-slate-700/70">납부현황</th>
-                  <th class="py-2.5 px-0.5 font-medium min-w-[60px] lg:min-w-0 border-b border-slate-700/70">1월</th>
-                  <th class="py-2.5 px-0.5 font-medium min-w-[60px] lg:min-w-0 border-b border-slate-700/70">2월</th>
-                  <th class="py-2.5 px-0.5 font-medium min-w-[60px] lg:min-w-0 border-b border-slate-700/70">3월</th>
-                  <th class="py-2.5 px-0.5 font-medium min-w-[60px] lg:min-w-0 border-b border-slate-700/70">4월</th>
-                  <th class="py-2.5 px-0.5 font-medium min-w-[60px] lg:min-w-0 border-b border-slate-700/70">5월</th>
-                  <th class="py-2.5 px-0.5 font-medium min-w-[60px] lg:min-w-0 border-b border-slate-700/70">6월</th>
-                  <th class="py-2.5 px-0.5 font-medium min-w-[60px] lg:min-w-0 border-b border-slate-700/70">7월</th>
-                  <th class="py-2.5 px-0.5 font-medium min-w-[60px] lg:min-w-0 border-b border-slate-700/70">8월</th>
-                  <th class="py-2.5 px-0.5 font-medium min-w-[60px] lg:min-w-0 border-b border-slate-700/70">9월</th>
-                  <th class="py-2.5 px-0.5 font-medium min-w-[60px] lg:min-w-0 border-b border-slate-700/70">10월</th>
-                  <th class="py-2.5 px-0.5 font-medium min-w-[60px] lg:min-w-0 border-b border-slate-700/70">11월</th>
-                  <th class="py-2.5 px-0.5 font-medium min-w-[60px] lg:min-w-0 border-b border-r border-slate-700/70">12월</th>
-                  <th class="py-2.5 px-1 font-semibold w-[64px] min-w-[64px] border-b border-slate-700/70">납부합계</th>
+                  <th class="fee-sticky-0 sticky left-0 z-20 py-2.5 px-0.5 font-semibold w-[30px] min-w-[30px] max-w-[30px] border-b border-r border-slate-700/70">No</th>
+                  <th class="fee-sticky-1 sticky left-[30px] z-20 py-2.5 px-1 font-semibold w-[60px] min-w-[60px] max-w-[60px] border-b border-r border-slate-700/70">이름</th>
+                  <th class="fee-sticky-2 sticky left-[90px] z-20 py-2.5 px-1 font-semibold w-[60px] min-w-[60px] max-w-[60px] border-b border-r border-slate-700/70">납부현황</th>
+                  <th class="py-2.5 px-0.5 font-medium min-w-[58px] lg:min-w-0 border-b border-slate-700/70">1월</th>
+                  <th class="py-2.5 px-0.5 font-medium min-w-[58px] lg:min-w-0 border-b border-slate-700/70">2월</th>
+                  <th class="py-2.5 px-0.5 font-medium min-w-[58px] lg:min-w-0 border-b border-slate-700/70">3월</th>
+                  <th class="py-2.5 px-0.5 font-medium min-w-[58px] lg:min-w-0 border-b border-slate-700/70">4월</th>
+                  <th class="py-2.5 px-0.5 font-medium min-w-[58px] lg:min-w-0 border-b border-slate-700/70">5월</th>
+                  <th class="py-2.5 px-0.5 font-medium min-w-[58px] lg:min-w-0 border-b border-slate-700/70">6월</th>
+                  <th class="py-2.5 px-0.5 font-medium min-w-[58px] lg:min-w-0 border-b border-slate-700/70">7월</th>
+                  <th class="py-2.5 px-0.5 font-medium min-w-[58px] lg:min-w-0 border-b border-slate-700/70">8월</th>
+                  <th class="py-2.5 px-0.5 font-medium min-w-[58px] lg:min-w-0 border-b border-slate-700/70">9월</th>
+                  <th class="py-2.5 px-0.5 font-medium min-w-[58px] lg:min-w-0 border-b border-slate-700/70">10월</th>
+                  <th class="py-2.5 px-0.5 font-medium min-w-[58px] lg:min-w-0 border-b border-slate-700/70">11월</th>
+                  <th class="py-2.5 px-0.5 font-medium min-w-[58px] lg:min-w-0 border-b border-r border-slate-700/70">12월</th>
+                  <th class="py-2.5 px-1 font-semibold w-[62px] min-w-[62px] border-b border-slate-700/70">납부합계</th>
                 </tr>
               </thead>
               <tbody id="fee-matrix-body" class="text-xs"></tbody>
@@ -348,9 +349,10 @@
           <!-- PC 회원 테이블 -->
           <div class="hidden sm:block bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
             <div class="overflow-x-auto scrollbar-thin">
-              <table class="w-full min-w-[660px] text-xs sm:text-sm">
+              <table class="w-full min-w-[680px] text-xs sm:text-sm">
                 <thead class="bg-slate-800/80 text-slate-300 border-b border-slate-700">
                   <tr>
+                    <th class="py-2.5 px-2 text-center font-medium w-12">No</th>
                     <th class="py-2.5 px-3 text-center font-medium w-24">이름</th>
                     <th class="py-2.5 px-2 text-center font-medium w-24">납부대상</th>
                     <th class="py-2.5 px-2 text-center font-medium w-32">가입월/탈퇴월</th>
@@ -605,6 +607,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=3"></script>
+  <script type="module" src="app.js?v=4"></script>
 </body>
 </html>

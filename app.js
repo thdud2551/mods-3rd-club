@@ -303,14 +303,14 @@ const renderFees = () => {
 
   const body = $('fee-matrix-body');
   if (!members.length) {
-    body.innerHTML = '<tr><td colspan="15" class="py-10 text-center text-slate-500">표시할 회원이 없습니다. [설정 → 회원 관리]에서 회원을 추가해 주세요.</td></tr>';
+    body.innerHTML = '<tr><td colspan="16" class="py-10 text-center text-slate-500">표시할 회원이 없습니다. [설정 → 회원 관리]에서 회원을 추가해 주세요.</td></tr>';
     return;
   }
 
-  body.innerHTML = members.map(m => {
+  body.innerHTML = members.map((m, idx) => {
     let sum = 0;
-    const monthInfos = Array.from({ length: 12 }, (_, idx) => {
-      const ym = `${yStr}-${String(idx + 1).padStart(2, '0')}`;
+    const monthInfos = Array.from({ length: 12 }, (_, moIdx) => {
+      const ym = `${yStr}-${String(moIdx + 1).padStart(2, '0')}`;
       return { ym, info: getMemberMonthStatus(m, ym) };
     });
 
@@ -348,8 +348,9 @@ const renderFees = () => {
     }).join('');
 
     return `<tr class="hover:bg-slate-800/25">
-      <td class="fee-sticky-1 sticky left-0 z-10 py-2 px-1 font-semibold text-slate-200 border-b border-r border-slate-700/70 truncate max-w-[64px]" title="${esc(m.name)}">${esc(m.name)}</td>
-      <td class="fee-sticky-2 sticky left-[64px] z-10 py-1.5 px-0.5 border-b border-r border-slate-700/70">${statusBadge}</td>
+      <td class="fee-sticky-0 sticky left-0 z-10 py-2 px-0.5 text-slate-400 font-medium tabular matrix-cell border-b border-r border-slate-700/70">${idx + 1}</td>
+      <td class="fee-sticky-1 sticky left-[30px] z-10 py-2 px-1 font-semibold text-slate-200 border-b border-r border-slate-700/70 truncate max-w-[60px]" title="${esc(m.name)}">${esc(m.name)}</td>
+      <td class="fee-sticky-2 sticky left-[90px] z-10 py-1.5 px-0.5 border-b border-r border-slate-700/70">${statusBadge}</td>
       ${cells}
       <td class="py-2 px-1 font-semibold text-emerald-400 tabular matrix-cell border-b border-slate-800/70 whitespace-nowrap">${sum > 0 ? sum.toLocaleString('ko-KR') : '-'}</td>
     </tr>`;
@@ -463,8 +464,8 @@ const renderMembers = () => {
   const list = sorted.filter(m => ui.memberFilter === 'all' ? true : ui.memberFilter === 'target' ? isActiveTargetAt(m, curYM) : !isActiveTargetAt(m, curYM));
 
   $('member-list-body').innerHTML = list.length === 0
-    ? '<tr><td colspan="6" class="py-10 text-center text-slate-500">해당 조건의 회원이 없습니다.</td></tr>'
-    : list.map(m => {
+    ? '<tr><td colspan="7" class="py-10 text-center text-slate-500">해당 조건의 회원이 없습니다.</td></tr>'
+    : list.map((m, idx) => {
         const act = isActiveTargetAt(m, curYM);
         const autoLeft = m.isTarget && m.leaveMonth && curYM >= m.leaveMonth;
         const pCnt = (m.pauses || []).length;
@@ -472,6 +473,7 @@ const renderMembers = () => {
           ? `<button onclick="app.openPauseViewModal('${m.id}')" class="text-[11px] px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-medium transition cursor-pointer">이력 보기 (${pCnt})</button>`
           : '<span class="text-xs text-slate-500">이력 없음</span>';
         return `<tr class="hover:bg-slate-800/35">
+          <td class="py-2.5 px-2 text-center text-xs text-slate-400 font-medium tabular">${idx + 1}</td>
           <td class="py-2.5 px-3 text-center font-semibold text-slate-100">${esc(m.name)}</td>
           <td class="py-2.5 px-2 text-center"><span class="text-[11px] px-2 py-0.5 rounded-full ${act ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-700/70 text-slate-300'}">${act ? '납부대상' : '미대상'}</span>${autoLeft ? '<div class="text-[10px] text-amber-400 mt-0.5">탈퇴 전환</div>' : ''}</td>
           <td class="py-2.5 px-2 text-center text-xs text-slate-300 tabular">${esc(m.joinMonth || '-')} ~ ${esc(m.leaveMonth || '')}</td>
@@ -486,7 +488,7 @@ const renderMembers = () => {
 
   $('member-cards').innerHTML = list.length === 0
     ? '<div class="bg-slate-900 border border-slate-800 rounded-xl py-10 text-center text-xs text-slate-500">해당 조건의 회원이 없습니다.</div>'
-    : list.map(m => {
+    : list.map((m, idx) => {
         const act = isActiveTargetAt(m, curYM);
         const autoLeft = m.isTarget && m.leaveMonth && curYM >= m.leaveMonth;
         const pCnt = (m.pauses || []).length;
@@ -497,6 +499,7 @@ const renderMembers = () => {
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
+                <span class="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1 rounded-md bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-300 tabular shrink-0">${idx + 1}</span>
                 <span class="text-sm font-bold text-slate-100 truncate">${esc(m.name)}</span>
                 <span class="text-[11px] px-2 py-0.5 rounded-full shrink-0 ${act ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-700/70 text-slate-300'}">${act ? '납부대상' : '미대상'}</span>
                 ${autoLeft ? '<span class="text-[10px] text-amber-400 shrink-0">탈퇴 전환</span>' : ''}
@@ -942,23 +945,23 @@ window.app = {
     XLSX.utils.book_append_sheet(wb, ws1, '요약');
 
     const sorted = sortMembers(state.members);
-    const memRows = [['이름', '현재 납부대상', '가입월', '탈퇴월', '중지기간(면제) 이력', '비고']];
-    sorted.forEach(m => memRows.push([
-      m.name, isActiveTargetAt(m, curYM) ? '대상' : '미대상', m.joinMonth || '', m.leaveMonth || '',
+    const memRows = [['No', '이름', '현재 납부대상', '가입월', '탈퇴월', '중지기간(면제) 이력', '비고']];
+    sorted.forEach((m, idx) => memRows.push([
+      idx + 1, m.name, isActiveTargetAt(m, curYM) ? '대상' : '미대상', m.joinMonth || '', m.leaveMonth || '',
       (m.pauses || []).map(p => `${p.startMonth}~${p.endMonth}${p.reason ? `(${p.reason})` : ''}`).join(' / '), m.note || ''
     ]));
     const ws2 = XLSX.utils.aoa_to_sheet(memRows);
-    ws2['!cols'] = [{ wch: 14 }, { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 42 }, { wch: 24 }];
+    ws2['!cols'] = [{ wch: 6 }, { wch: 14 }, { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 42 }, { wch: 24 }];
     XLSX.utils.book_append_sheet(wb, ws2, '회원및중지이력');
 
     const matRows = [];
     years.forEach((y, yi) => {
       if (yi > 0) matRows.push([]);
       matRows.push([`[${y}년 월별 회비 납부 현황]`]);
-      matRows.push(['이름', '상태', '비고', '1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월', '납부합계']);
-      sorted.forEach(m => {
+      matRows.push(['No', '이름', '상태', '비고', '1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월', '납부합계']);
+      sorted.forEach((m, idx) => {
         let ySum = 0;
-        const row = [m.name, isActiveTargetAt(m, `${y}-12`) ? '대상' : '미대상', m.note || ''];
+        const row = [idx + 1, m.name, isActiveTargetAt(m, `${y}-12`) ? '대상' : '미대상', m.note || ''];
         for (let mo = 1; mo <= 12; mo++) {
           const ym = `${y}-${String(mo).padStart(2, '0')}`, info = getMemberMonthStatus(m, ym);
           if (info.status === 'paid') { ySum += Number(info.payment.amount || 0); row.push(`납부(${shortDate(info.payment.payDate)})`); }
@@ -970,7 +973,7 @@ window.app = {
       });
     });
     const ws3 = XLSX.utils.aoa_to_sheet(matRows);
-    ws3['!cols'] = [{ wch: 12 }, { wch: 9 }, { wch: 16 }, ...Array(12).fill({ wch: 13 }), { wch: 12 }];
+    ws3['!cols'] = [{ wch: 6 }, { wch: 12 }, { wch: 9 }, { wch: 16 }, ...Array(12).fill({ wch: 13 }), { wch: 12 }];
     XLSX.utils.book_append_sheet(wb, ws3, '월별납부현황');
 
     const txRows = [['날짜', '구분', '카테고리', '내용', '금액', '메모']];
