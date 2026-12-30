@@ -1,0 +1,151 @@
+/* =========================================================
+   동기모임 회비 관리 — 소프트 다크 테마 (theme.css)
+   색상을 더 밝게/어둡게 바꾸고 싶으면 아래 :root 값만 수정하세요
+   ========================================================= */
+:root {
+  --bg-page: #1d2638;          /* 전체 배경 (기존보다 옅은 청회색) */
+  --bg-header: rgba(31, 43, 64, 0.95);
+  --bg-card: #27344a;          /* 카드·모달 배경 */
+  --bg-sub: #212d40;           /* 카드 안쪽 보조 박스 배경 */
+  --bg-input: #31415c;         /* 입력창·표 헤더·보조 버튼 */
+  --bg-hover: #3d5070;         /* 마우스 올렸을 때 */
+  --border-main: #3c4f6e;      /* 기본 테두리 */
+  --border-strong: #50668a;    /* 강조 테두리 */
+  --text-main: #f1f5f9;        /* 기본 글씨 */
+  --text-sub: #d3deec;         /* 보조 글씨 */
+  --text-muted: #aebfd6;       /* 설명 글씨 */
+  --text-dim: #889cb8;         /* 비활성 글씨 */
+}
+
+/* 1. 전체 배경 및 기본 색감 부드럽게 조정 */
+html.dark body {
+  background-color: var(--bg-page);
+  color: var(--text-main);
+}
+
+html.dark header.bg-slate-950\/90 {
+  background-color: var(--bg-header);
+  border-color: var(--border-main);
+}
+
+html.dark .bg-slate-900 {
+  background-color: var(--bg-card);
+}
+
+html.dark .bg-slate-950\/70,
+html.dark .bg-slate-950\/60,
+html.dark .bg-slate-950\/50,
+html.dark .bg-slate-950\/40 {
+  background-color: var(--bg-sub);
+}
+
+html.dark .bg-slate-800,
+html.dark .bg-slate-800\/80,
+html.dark .bg-slate-800\/70,
+html.dark .bg-slate-800\/60 {
+  background-color: var(--bg-input);
+}
+
+html.dark .bg-slate-800\/40 {
+  background-color: rgba(49, 65, 92, 0.55);
+}
+
+html.dark .border-slate-800 {
+  border-color: var(--border-main);
+}
+
+html.dark .border-slate-700,
+html.dark .border-slate-700\/70,
+html.dark .border-slate-700\/60,
+html.dark .border-slate-700\/50,
+html.dark .border-slate-600 {
+  border-color: var(--border-strong);
+}
+
+html.dark .divide-slate-800 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-slate-800\/70 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(60, 79, 110, 0.65);
+}
+
+/* 호버 효과 유지 */
+html.dark .hover\:bg-slate-700:hover,
+html.dark .hover\:bg-slate-700\/60:hover {
+  background-color: var(--bg-hover);
+}
+
+html.dark .hover\:bg-slate-800\/40:hover,
+html.dark .hover\:bg-slate-800\/35:hover,
+html.dark .hover\:bg-slate-800\/25:hover {
+  background-color: rgba(61, 80, 112, 0.38);
+}
+
+/* 옅은 배경에 맞춰 보조 글씨 가독성 보강 */
+html.dark .text-slate-300 { color: var(--text-sub); }
+html.dark .text-slate-400 { color: var(--text-muted); }
+html.dark .text-slate-500 { color: var(--text-dim); }
+html.dark .text-slate-600 { color: #7e92b0; }
+
+/* 회비 매트릭스 비대상·미가입 셀 구분 */
+html.dark #fee-matrix-body .bg-slate-900 {
+  background-color: #202c3f;
+  color: #7c90ad;
+}
+
+/* 스크롤바 톤 맞추기 */
+html.dark .scrollbar-thin::-webkit-scrollbar-track { background: var(--bg-page); }
+html.dark .scrollbar-thin::-webkit-scrollbar-thumb { background: var(--border-strong); }
+
+/* 2. 상단 탭 메뉴 (대시보드 ~ 설정) 크기 확대 및 디자인 강화 */
+html.dark header nav {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.45rem 0 0.7rem;
+  margin-bottom: 0;
+}
+
+html.dark header nav .tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.98rem;       /* 글씨 크기 확대 */
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  padding: 0.55rem 1.1rem;
+  border-radius: 0.7rem;
+  border: 1px solid transparent;
+  background-color: rgba(148, 163, 184, 0.1);
+  color: #d6e1f0;
+  transition: all 0.15s ease;
+}
+
+html.dark header nav .tab-btn:not(.text-sky-400):hover {
+  background-color: rgba(148, 163, 184, 0.2);
+  color: #ffffff;
+}
+
+/* 현재 선택된 탭 강조 */
+html.dark header nav .tab-btn.text-sky-400 {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(14, 165, 233, 0.18));
+  border-color: rgba(56, 189, 248, 0.6);
+  color: #f0f9ff;
+  font-weight: 700;
+  box-shadow: 0 2px 10px rgba(14, 165, 233, 0.2);
+}
+
+/* 탭 앞 아이콘 (글씨만 원하면 아래 4줄을 지우면 됩니다) */
+html.dark .tab-btn[data-tab="dashboard"]::before { content: "📊"; font-size: 1rem; }
+html.dark .tab-btn[data-tab="fees"]::before      { content: "💳"; font-size: 1rem; }
+html.dark .tab-btn[data-tab="ledger"]::before    { content: "🧾"; font-size: 1rem; }
+html.dark .tab-btn[data-tab="settings"]::before  { content: "⚙️"; font-size: 1rem; }
+
+/* 모바일 화면 탭 여백 최적화 */
+@media (max-width: 640px) {
+  html.dark header nav {
+    gap: 0.35rem;
+    padding: 0.4rem 0 0.6rem;
+  }
+  html.dark header nav .tab-btn {
+    font-size: 0.88rem;
+    padding: 0.48rem 0.82rem;
+  }
+}
