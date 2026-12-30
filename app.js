@@ -150,6 +150,7 @@ const ui = {
   feeYear: Number(getCurrentYM().slice(0, 4)),
   ledgerYear: Number(getCurrentYM().slice(0, 4)),
   ledgerType: 'all',
+  ledgerQuery: '',
   ledgerLimit: getLedgerPageSize(),
   memberFilter: 'target',
   txModalType: 'expense',
@@ -437,6 +438,14 @@ const renderLedger = () => {
     btn.className = `ltype-btn px-3 py-1 text-xs font-medium rounded-md transition cursor-pointer ${btn.dataset.ltype === ui.ledgerType ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-slate-200'}`;
   });
 
+  const qRaw = ui.ledgerQuery.trim();
+  const qTokens = qRaw ? qRaw.toLowerCase().split(/\s+/).filter(Boolean) : [];
+  const clearBtn = $('ledger-search-clear');
+  if (clearBtn) {
+    clearBtn.classList.toggle('hidden', !ui.ledgerQuery);
+    clearBtn.classList.toggle('flex', !!ui.ledgerQuery);
+  }
+
   const mVal = $('ledger-month-input').value || getCurrentYM();
   const yVal = $('ledger-year-input').value || String(ui.ledgerYear || getCurrentYM().slice(0, 4));
   const rStart = $('ledger-range-start').value, rEnd = $('ledger-range-end').value;
@@ -453,17 +462,40 @@ const renderLedger = () => {
   const filtered = buildCombinedLedger().filter(it => {
     if (ui.ledgerType !== 'all' && it.type !== ui.ledgerType) return false;
     const ym = (it.date || '').slice(0, 7);
-    if (mode === 'month') return ym === mVal;
-    if (mode === 'year') return ym.startsWith(yVal);
-    if (mode === 'range') return (!rStart || ym >= rStart) && (!rEnd || ym <= rEnd);
+    if (mode === 'month' && ym !== mVal) return false;
+    if (mode === 'year' && !ym.startsWith(yVal)) return false;
+    if (mode === 'range' && ((rStart && ym < rStart) || (rEnd && ym > rEnd))) return false;
+    if (qTokens.length) {
+      const hay = `${it.date} ${it.category} ${it.desc} ${it.memo} ${it.amount} ${it.amount.toLocaleString('ko-KR')}`.toLowerCase();
+      if (!qTokens.every(tok => hay.includes(tok))) return false;
+    }
     return true;
   });
 
+  const sumEl = $('ledger-search-sum');
+  if (sumEl) {
+    if (qRaw && filtered.length > 0) {
+      const sInc = filtered.filter(x => x.type === 'income').reduce((s, x) => s + x.amount, 0);
+      const sExp = filtered.filter(x => x.type === 'expense').reduce((s, x) => s + x.amount, 0);
+      const parts = [];
+      if (sInc > 0) parts.push(`<span class="text-emerald-400 font-semibold">수입 +${sInc.toLocaleString('ko-KR')}원</span>`);
+      if (sExp > 0) parts.push(`<span class="text-rose-400 font-semibold">지출 -${sExp.toLocaleString('ko-KR')}원</span>`);
+      sumEl.innerHTML = parts.join(' <span class="text-slate-500">·</span> ');
+      sumEl.classList.remove('hidden');
+    } else {
+      sumEl.innerHTML = '';
+      sumEl.classList.add('hidden');
+    }
+  }
+
   $('ledger-count-info').textContent = `총 ${filtered.length}건`;
   const visible = filtered.slice(0, ui.ledgerLimit);
+  const emptyAllBtn = (qRaw && mode !== 'all')
+    ? `<div class="mt-2.5"><button type="button" onclick="app.searchLedgerAllPeriod()" class="text-xs px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 font-medium cursor-pointer">전체 기간에서 "${esc(qRaw)}" 검색</button></div>`
+    : '';
 
   $('ledger-body').innerHTML = visible.length === 0
-    ? '<tr><td colspan="6" class="py-10 text-center text-slate-500">해당 조건의 내역이 없습니다.</td></tr>'
+    ? `<tr><td colspan="6" class="py-10 text-center text-slate-500">해당 조건의 내역이 없습니다.${emptyAllBtn}</td></tr>`
     : visible.map(it => `<tr class="hover:bg-slate-800/35">
         <td class="py-2.5 px-2 text-center text-slate-300 tabular">${esc(it.date)}</td>
         <td class="py-2.5 px-2 text-center"><span class="text-[11px] px-2 py-0.5 rounded-full ${it.type === 'income' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">${it.type === 'income' ? '수입' : '지출'}</span></td>
@@ -477,7 +509,7 @@ const renderLedger = () => {
       </tr>`).join('');
 
   $('ledger-cards').innerHTML = visible.length === 0
-    ? '<div class="bg-slate-900 border border-slate-800 rounded-xl py-10 text-center text-xs text-slate-500">해당 조건의 내역이 없습니다.</div>'
+    ? `<div class="bg-slate-900 border border-slate-800 rounded-xl py-10 px-4 text-center text-xs text-slate-500">해당 조건의 내역이 없습니다.${emptyAllBtn}</div>`
     : visible.map(it => `
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 space-y-2">
         <div class="flex items-center justify-between gap-2">
@@ -696,6 +728,23 @@ window.app = {
     const ySel = $('ledger-year-input').value;
     if (ySel) ui.ledgerYear = Number(ySel);
     if (reset) ui.ledgerLimit = getLedgerPageSize();
+    renderLedger();
+  },
+  onLedgerSearch(val) {
+    ui.ledgerQuery = String(val ?? '');
+    ui.ledgerLimit = getLedgerPageSize();
+    renderLedger();
+  },
+  clearLedgerSearch() {
+    ui.ledgerQuery = '';
+    $('ledger-search-input').value = '';
+    ui.ledgerLimit = getLedgerPageSize();
+    renderLedger();
+    $('ledger-search-input').focus();
+  },
+  searchLedgerAllPeriod() {
+    $('ledger-period-mode').value = 'all';
+    ui.ledgerLimit = getLedgerPageSize();
     renderLedger();
   },
   shiftLedgerMonth(delta) {

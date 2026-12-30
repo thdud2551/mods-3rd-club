@@ -303,12 +303,24 @@
             <button onclick="app.openTxModal()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg transition cursor-pointer">+ 수입·지출 등록</button>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
-            <div class="inline-flex bg-slate-800 p-0.5 rounded-lg border border-slate-700">
-              <button data-ltype="all" onclick="app.setLedgerType('all')" class="ltype-btn px-3 py-1 text-xs font-medium rounded-md transition cursor-pointer">전체</button>
-              <button data-ltype="income" onclick="app.setLedgerType('income')" class="ltype-btn px-3 py-1 text-xs font-medium rounded-md transition cursor-pointer">수입</button>
-              <button data-ltype="expense" onclick="app.setLedgerType('expense')" class="ltype-btn px-3 py-1 text-xs font-medium rounded-md transition cursor-pointer">지출</button>
+            <div class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+              <div class="inline-flex bg-slate-800 p-0.5 rounded-lg border border-slate-700 shrink-0">
+                <button data-ltype="all" onclick="app.setLedgerType('all')" class="ltype-btn px-3 py-1 text-xs font-medium rounded-md transition cursor-pointer">전체</button>
+                <button data-ltype="income" onclick="app.setLedgerType('income')" class="ltype-btn px-3 py-1 text-xs font-medium rounded-md transition cursor-pointer">수입</button>
+                <button data-ltype="expense" onclick="app.setLedgerType('expense')" class="ltype-btn px-3 py-1 text-xs font-medium rounded-md transition cursor-pointer">지출</button>
+              </div>
+              <div class="relative flex-1 min-w-[200px] sm:max-w-[280px]">
+                <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+                <input type="text" id="ledger-search-input" oninput="app.onLedgerSearch(this.value)" placeholder="내용·카테고리·회원명·메모 검색" class="w-full h-8 bg-slate-800 border border-slate-700 rounded-lg pl-8 pr-7 text-xs text-slate-100" />
+                <button type="button" id="ledger-search-clear" onclick="app.clearLedgerSearch()" title="검색어 지우기" class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full text-slate-400 hover:text-slate-200 hover:bg-slate-700 items-center justify-center text-sm leading-none cursor-pointer">×</button>
+              </div>
             </div>
-            <span id="ledger-count-info" class="text-xs text-slate-400 tabular">총 0건</span>
+            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-slate-400 tabular shrink-0">
+              <span id="ledger-search-sum" class="hidden text-[11px]"></span>
+              <span id="ledger-count-info">총 0건</span>
+            </div>
           </div>
         </div>
 
@@ -621,6 +633,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=5"></script>
+  <script type="module" src="app.js?v=6"></script>
 </body>
 </html>
