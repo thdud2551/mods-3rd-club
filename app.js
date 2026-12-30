@@ -7,6 +7,16 @@ const $ = (id) => document.getElementById(id);
 const isMobile = () => window.innerWidth < 640;
 const getLedgerPageSize = () => (isMobile() ? 10 : 20);
 
+// 모든 날짜(date)·월(month) 입력칸 어디를 눌러도 바로 달력 팝업 열기
+document.addEventListener('click', (e) => {
+  const el = e.target;
+  if (el && el.tagName === 'INPUT' && (el.type === 'date' || el.type === 'month')) {
+    try {
+      if (typeof el.showPicker === 'function') el.showPicker();
+    } catch {}
+  }
+});
+
 const getLocalToday = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -249,7 +259,6 @@ const renderDashboard = () => {
       : unpaidNames.map(n => `<span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">${esc(n)}</span>`).join('');
 
   const recent = buildCombinedLedger().slice(0, 5);
-  // PC 테이블
   $('dash-recent-body').innerHTML = recent.length === 0
     ? '<tr><td colspan="5" class="py-8 text-center text-slate-500">등록된 내역이 없습니다.</td></tr>'
     : recent.map(it => `<tr class="hover:bg-slate-800/40">
@@ -260,7 +269,6 @@ const renderDashboard = () => {
         <td class="py-2.5 px-2 text-center font-semibold tabular ${it.type === 'income' ? 'text-emerald-400' : 'text-rose-400'}">${it.type === 'income' ? '+' : '-'}${it.amount.toLocaleString('ko-KR')}원</td>
       </tr>`).join('');
 
-  // 모바일 카드
   $('dash-recent-cards').innerHTML = recent.length === 0
     ? '<div class="py-6 text-center text-xs text-slate-500">등록된 내역이 없습니다.</div>'
     : recent.map(it => `
@@ -289,6 +297,9 @@ const renderFees = () => {
       .some(ym => ['paid', 'unpaid', 'paused'].includes(getMemberMonthStatus(m, ym).status));
     return hasPay || hasAct;
   });
+
+  const cntEl = $('fee-member-count');
+  if (cntEl) cntEl.textContent = `총 ${members.length}명`;
 
   const body = $('fee-matrix-body');
   if (!members.length) {
@@ -337,8 +348,8 @@ const renderFees = () => {
     }).join('');
 
     return `<tr class="hover:bg-slate-800/25">
-      <td class="fee-sticky-1 sticky left-0 z-10 py-2 px-1 font-semibold text-slate-200 border-b border-r border-slate-700/70 truncate max-w-[68px] lg:max-w-[74px]" title="${esc(m.name)}">${esc(m.name)}</td>
-      <td class="fee-sticky-2 sticky left-[68px] lg:left-[74px] z-10 py-1.5 px-0.5 border-b border-r border-slate-700/70">${statusBadge}</td>
+      <td class="fee-sticky-1 sticky left-0 z-10 py-2 px-1 font-semibold text-slate-200 border-b border-r border-slate-700/70 truncate max-w-[64px]" title="${esc(m.name)}">${esc(m.name)}</td>
+      <td class="fee-sticky-2 sticky left-[64px] z-10 py-1.5 px-0.5 border-b border-r border-slate-700/70">${statusBadge}</td>
       ${cells}
       <td class="py-2 px-1 font-semibold text-emerald-400 tabular matrix-cell border-b border-slate-800/70 whitespace-nowrap">${sum > 0 ? sum.toLocaleString('ko-KR') : '-'}</td>
     </tr>`;
@@ -389,7 +400,6 @@ const renderLedger = () => {
   $('ledger-count-info').textContent = `총 ${filtered.length}건`;
   const visible = filtered.slice(0, ui.ledgerLimit);
 
-  // PC 테이블
   $('ledger-body').innerHTML = visible.length === 0
     ? '<tr><td colspan="6" class="py-10 text-center text-slate-500">해당 조건의 내역이 없습니다.</td></tr>'
     : visible.map(it => `<tr class="hover:bg-slate-800/35">
@@ -404,7 +414,6 @@ const renderLedger = () => {
         }</td>
       </tr>`).join('');
 
-  // 모바일 카드
   $('ledger-cards').innerHTML = visible.length === 0
     ? '<div class="bg-slate-900 border border-slate-800 rounded-xl py-10 text-center text-xs text-slate-500">해당 조건의 내역이 없습니다.</div>'
     : visible.map(it => `
@@ -453,7 +462,6 @@ const renderMembers = () => {
   });
   const list = sorted.filter(m => ui.memberFilter === 'all' ? true : ui.memberFilter === 'target' ? isActiveTargetAt(m, curYM) : !isActiveTargetAt(m, curYM));
 
-  // PC 테이블
   $('member-list-body').innerHTML = list.length === 0
     ? '<tr><td colspan="6" class="py-10 text-center text-slate-500">해당 조건의 회원이 없습니다.</td></tr>'
     : list.map(m => {
@@ -476,7 +484,6 @@ const renderMembers = () => {
         </tr>`;
       }).join('');
 
-  // 모바일 카드
   $('member-cards').innerHTML = list.length === 0
     ? '<div class="bg-slate-900 border border-slate-800 rounded-xl py-10 text-center text-xs text-slate-500">해당 조건의 회원이 없습니다.</div>'
     : list.map(m => {
